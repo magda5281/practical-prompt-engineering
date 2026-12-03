@@ -3,72 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10131b" />
   <title>Prompt Library</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="app-header">
-    <h1>Prompt Library</h1>
-    <div class="header-tools" role="region" aria-label="Data tools">
-      <button type="button" id="export-btn" class="tool-btn" aria-label="Export prompts">Export</button>
-      <button type="button" id="import-btn" class="tool-btn" aria-label="Import prompts">Import</button>
-      <input type="file" id="import-file" accept="application/json" hidden aria-hidden="true" />
-    </div>
+    <a class="brand" href="#" aria-label="Prompt Library home">
+      <span class="brand-mark" aria-hidden="true">&gt;_</span>
+      <span>Prompt<span class="brand-accent">Library</span></span>
+    </a>
+    <span class="header-note"><span class="status-dot"></span> Your prompts, stored locally</span>
   </header>
 
   <main class="layout">
-    <section class="panel" aria-labelledby="form-heading">
-      <h2 id="form-heading" class="panel-title">Add Prompt</h2>
-      <form id="prompt-form" novalidate>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">YOUR WORKSPACE</p>
+      <h1 id="page-title">A home for your<br /><span>best prompts.</span></h1>
+      <p class="intro-copy">Save the prompts you reach for again and again. Keep them close, right here in your browser.</p>
+    </section>
+
+    <section class="panel form-panel" aria-labelledby="form-heading">
+      <div class="section-heading">
+        <span class="section-index">01</span>
+        <div>
+          <h2 id="form-heading">Create a prompt</h2>
+          <p>Give it a name and save the details.</p>
+        </div>
+      </div>
+      <form id="prompt-form">
         <div class="field-group">
-          <label for="prompt-title">Title</label>
-          <input type="text" id="prompt-title" name="title" placeholder="e.g. Blog Idea Generator" maxlength="120" required />
-          <p class="field-hint" id="title-hint">Required. Max 120 characters.</p>
+          <label for="prompt-title">Prompt title</label>
+          <input type="text" id="prompt-title" name="title" placeholder="e.g. Explain a codebase" maxlength="120" required />
         </div>
         <div class="field-group">
-          <label for="model-name">Model</label>
-          <input type="text" id="model-name" name="model" placeholder="e.g. gpt-4o-mini" maxlength="100" required />
-          <p class="field-hint" id="model-hint">Required. Model identifier (max 100 chars).</p>
+          <label for="prompt-model">Model name</label>
+          <input type="text" id="prompt-model" name="model" placeholder="e.g. GPT-4.1" maxlength="100" required />
         </div>
         <div class="field-group">
-          <label for="prompt-content">Content</label>
-          <textarea id="prompt-content" name="content" placeholder="Enter the full prompt here..." rows="6" required></textarea>
-          <p class="field-hint" id="content-hint">Required.</p>
+          <label for="prompt-content">Prompt content</label>
+          <textarea id="prompt-content" name="content" placeholder="Write or paste your prompt here..." rows="6" required></textarea>
         </div>
-        <div class="actions">
-          <button type="submit" id="save-btn">Save Prompt</button>
+        <div class="form-footer">
+          <p class="form-hint"><span aria-hidden="true">⌘</span> Saved only on this device</p>
+          <button type="submit" id="save-btn"><span aria-hidden="true">＋</span> Save prompt</button>
         </div>
-        <div id="form-error" class="form-error" role="alert" aria-live="polite"></div>
+        <p id="form-error" class="form-message" role="alert" aria-live="polite"></p>
       </form>
     </section>
 
-    <section class="panel" aria-labelledby="saved-prompts-heading">
-      <div class="panel-header">
-        <h2 id="saved-prompts-heading" class="panel-title">Saved Prompts</h2>
-        <span id="prompt-count" class="count-badge" aria-live="polite"></span>
+    <section class="saved-section" aria-labelledby="saved-prompts-heading">
+      <div class="saved-heading">
+        <div class="section-heading">
+          <span class="section-index">02</span>
+          <div>
+            <h2 id="saved-prompts-heading">Your library</h2>
+            <p>Your saved prompts, ready when you are.</p>
+          </div>
+        </div>
+        <span id="prompt-count" class="count-badge" aria-live="polite">0 prompts</span>
       </div>
-      <div id="import-export-messages" class="iemessages" role="alert" aria-live="polite" hidden></div>
+      <div class="toolbar" id="library-toolbar">
+        <label for="sort-select">Sort</label>
+        <select id="sort-select">
+          <option value="newest">Newest first</option>
+          <option value="rating">Top rated</option>
+        </select>
+        <label for="min-rating-select">Min rating</label>
+        <select id="min-rating-select">
+          <option value="0">Any</option>
+          <option value="1">1★ &amp; up</option>
+          <option value="2">2★ &amp; up</option>
+          <option value="3">3★ &amp; up</option>
+          <option value="4">4★ &amp; up</option>
+          <option value="5">5★ only</option>
+        </select>
+        <button type="button" id="export-prompts-btn" class="toolbar-btn" aria-label="Export prompts as a JSON file">Export prompts</button>
+        <button type="button" id="import-prompts-btn" class="toolbar-btn" aria-label="Import prompts from a JSON file" aria-controls="import-file-input">Import prompts</button>
+        <input type="file" id="import-file-input" accept="application/json,.json" aria-label="Choose a Prompt Library JSON export" hidden />
+      </div>
+      <p id="storage-message" class="storage-message" role="status" aria-live="polite"></p>
       <div id="prompts-empty" class="empty-state" hidden>
-        <p>No prompts saved yet. Add your first one!</p>
+        <span class="empty-mark" aria-hidden="true">{ }</span>
+        <h3>No prompts yet</h3>
+        <p>Your saved prompts will show up here.</p>
       </div>
       <div id="prompts-list" class="cards" aria-live="polite"></div>
     </section>
   </main>
 
   <template id="prompt-card-template">
-    <article class="card" data-id="">
-      <div class="card-main">
-        <h3 class="card-title"></h3>
-        <p class="card-preview"></p>
-        <div class="prompt-meta" data-role="metadata"></div>
-      </div>
-      <div class="card-actions">
+    <article class="card">
+      <div class="card-topline">
+        <span class="card-tag">PROMPT</span>
         <button class="delete-btn" type="button" aria-label="Delete prompt">Delete</button>
       </div>
+      <h3 class="card-title"></h3>
+      <p class="card-preview"></p>
+      <section class="metadata" aria-label="Prompt metadata">
+        <p class="metadata-model"></p>
+        <p class="metadata-created"></p>
+        <p class="metadata-updated"></p>
+        <p class="token-estimate"></p>
+      </section>
+      <div class="rating">
+        <div class="stars" role="radiogroup" aria-label="Rate how effective this prompt was"></div>
+        <span class="rating-label"></span>
+      </div>
+      <details class="notes">
+        <summary class="notes-summary">Notes <span class="notes-count"></span></summary>
+        <ul class="notes-list"></ul>
+        <form class="note-form">
+          <label class="note-label">Add a note
+            <textarea class="note-input" rows="2" maxlength="1000" placeholder="e.g. Remember to specify the target audience."></textarea>
+          </label>
+          <button type="submit" class="note-btn">Add note</button>
+        </form>
+        <p class="note-error" role="alert"></p>
+      </details>
     </article>
   </template>
 
-  <footer class="app-footer">Local-only storage. Clearing browser data will remove prompts.</footer>
+  <template id="note-template">
+    <li class="note">
+      <p class="note-text"></p>
+      <div class="note-actions">
+        <button type="button" class="note-btn edit-note">Edit</button>
+        <button type="button" class="note-btn delete-note">Delete</button>
+      </div>
+    </li>
+  </template>
+
+  <dialog id="import-dialog" aria-labelledby="import-dialog-title">
+    <form id="import-options-form">
+      <h2 id="import-dialog-title">Import prompts</h2>
+      <p id="import-summary" class="import-summary" role="status" aria-live="polite"></p>
+      <fieldset>
+        <legend>How should imported prompts be applied?</legend>
+        <label><input type="radio" name="import-mode" value="merge" checked /> Merge with my library</label>
+        <label><input type="radio" name="import-mode" value="replace" /> Replace my library</label>
+      </fieldset>
+      <section id="import-conflicts" class="import-conflicts" aria-label="Duplicate prompt conflicts" hidden>
+        <h3>Prompts with matching IDs</h3>
+        <p>Choose which version to keep for each duplicate.</p>
+        <div id="import-conflict-list"></div>
+      </section>
+      <p id="import-error" class="form-message" role="alert" aria-live="polite"></p>
+      <div class="import-dialog-actions">
+        <button type="button" id="cancel-import-btn" class="toolbar-btn">Cancel</button>
+        <button type="submit" class="import-submit-btn">Apply import</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="script.js"></script>
 </body>
